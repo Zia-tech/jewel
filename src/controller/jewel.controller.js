@@ -2,18 +2,36 @@ const Jewel= require('../model/jewel.model');
 
 const createJewel = async (req, res) => {
     try {
-        const jewel = new Jewel(req.body);
-        await jewel.save();
+
+        const jewelData = ({
+            Name: req.body.Name,          // ✅ capital N
+            category: req.body.category,
+            material: req.body.material,
+            color: req.body.color,
+            style: req.body.style,
+            price: req.body.price,
+            quantity: req.body.quantity,
+            description: req.body.description,
+            photo: req.file ? `/uploads/jewel/${req.file.filename}` : null
+        });    
+
+        if (req.file) {
+            jewelData.image = `/uploads/jewels/${req.file.filename}`;
+        }
+
+        const jewel = await Jewel.create(jewelData);
+
         res.status(201).json({
             success: true,
-            message: 'jewel created successfully',
+            message: "Jewel created successfully",
             data: jewel,
         });
+
     } catch (error) {
         res.status(400).json({
             success: false,
-            message: 'Error creating jewel',
-            data: error,
+            message: "Error creating jewel",
+            data: error.message,
         });
     }
 };
